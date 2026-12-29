@@ -1581,7 +1581,7 @@ $('res').addEventListener('change',e=>{if(e.target.name!=='genero'||!actual)retu
 $('res').addEventListener('click',e=>{if(e.target.id==='bfijo'&&prueba.u===actual&&!mio(actual)){try{localStorage.setItem('genero:'+actual,prueba.g)}catch(e){}hecho.set(actual,prueba.g);mostrar(actual);const q=$('bgen');q&&q.focus({preventScroll:true});return}if(e.target.id!=='bgen')return;const t='Mi personita: '+Motor.GENEROS[mio(actual)].toLowerCase(),di=ok=>{$('mgen').textContent=ok?'Mensaje copiado: «'+t+'». Pégalo en el chat con @habitanteuno.':'Escribe en el chat con @habitanteuno: «'+t+'».'};
 if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>di(true),()=>di(false));else di(false);open('https://ig.me/m/habitanteuno','_blank','noopener')});
 $('f').addEventListener('submit',e=>{e.preventDefault();const u=norm($('usuario').value);if(!valido(u)){$('msg').textContent='Escribe un usuario de Instagram: letras, números, puntos y guiones bajos.';return}
-$('usuario').blur();mostrar(u,true);if(P3)$('globo').scrollIntoView({behavior:calma,block:innerWidth<=820?'center':'start'});else if(!$('personita').hidden)$('personita').scrollIntoView({behavior:calma});try{localStorage.setItem('yo',u)}catch(e){}});
+$('usuario').blur();mostrar(u,true);if(P3)$('globo').scrollIntoView({behavior:calma,block:innerWidth<=820?'center':'start'});else if(!$('personita').hidden)$('personita').scrollIntoView({behavior:calma});});
 setInterval(()=>{if(actual)mostrar(actual)},60000);
-try{const u=localStorage.getItem('yo');if(u&&valido(u)){$('usuario').value=u}}catch(e){}
+try{localStorage.removeItem('yo')}catch(e){}$('usuario').value='';
 }</script></body></html>
