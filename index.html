@@ -51,6 +51,7 @@ dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 
 .pista{position:absolute;z-index:2;right:16px;bottom:70px;margin:0;pointer-events:none;background:rgba(6,38,43,.72);color:var(--papel);padding:6px 14px;border-radius:16px;font-size:15px}.globo:not(.cerca) .pista{display:none}
 .seguir a{display:inline-block;padding-block:10px;font-weight:650;color:var(--papel);text-underline-offset:4px}
 .genero{border:0;padding:0;margin:22px 0 0;min-width:0}.genero legend{font-weight:650;padding:0;margin-bottom:10px}.genero div{display:flex;flex-wrap:wrap;gap:8px}.genero label{position:relative;cursor:pointer}.genero input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}.genero span{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid currentColor}.genero input:checked+span{background:var(--tinta);border-color:var(--tinta);color:var(--papel);font-weight:650}.genero input:focus-visible+span{outline:3px solid var(--coral);outline-offset:3px}.genero p{margin:12px 0;font-size:15px}
+.alta{margin:4px 0 0}.tarjeta{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:28px;padding:clamp(22px,5vw,36px);background:var(--tierra);color:var(--tinta)}.tarjeta::backdrop{background:rgba(6,38,43,.72)}.tarjeta h2{margin:0 0 12px}.tarjeta a{color:inherit;font-weight:650}.tarjeta p{margin:0}.tarjeta .mensaje{margin-top:24px;font-size:20px}.tarjeta .ayuda{font-size:15px;margin-top:4px}.acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.tarjeta [role=status]:not(:empty){margin-top:14px;font-weight:550}
 </style>
 <style>
 .inicio{height:min(88svh,820px);min-height:560px}.texto{position:absolute;z-index:2;left:max(16px,calc((100vw - 1200px)/2));top:50%;transform:translateY(-50%);width:min(430px,42vw);transition:opacity .5s}
@@ -63,9 +64,16 @@ dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 
 </style></head><body>
 <header class="inicio" style="position:relative"><div class="texto"><h1>Un planeta vacío. Cada seguidor, un habitante.</h1><span class="pob" id="pob"></span><p id="linea"></p>
 <form class="buscar" id="f"><input id="usuario" aria-label="Tu nombre de usuario de Instagram" placeholder="Tu usuario de Instagram" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Buscar</button></form>
-<p class="nota seguir"><a href="https://www.instagram.com/habitanteuno/" target="_blank" rel="noopener">Sigue a @habitanteuno</a> y mándanos un mensaje con la palabra VIVO para ser habitante.</p>
+<p class="nota seguir"><a href="https://www.instagram.com/habitanteuno/" target="_blank" rel="noopener">Sigue a @habitanteuno</a> y mándanos VIVO para ser habitante.</p>
+<p class="alta" id="palta"><button type="button" class="sec" id="balta">Quiero ser habitante</button></p>
 <p class="nota" id="msg" role="status"></p><p class="nota" id="vivos"></p></div>
 <div class="globo escenario" id="globo" style="position:absolute;inset:0" role="img" aria-label="El planeta en directo, en 3D"><p class="carga" id="carga">Buscando el planeta…</p><canvas id="cv" hidden></canvas><div class="mandos"><button class="solo" id="vol" type="button">Volver al planeta</button><button id="mas" type="button" aria-label="Acercar">+</button><button id="menos" type="button" aria-label="Alejar">−</button></div></div></header>
+<dialog class="tarjeta" id="alta" aria-labelledby="talta"><form method="dialog" id="falta"><h2 id="talta">Quiero ser habitante</h2>
+<p>Primero, <a href="https://www.instagram.com/habitanteuno/" target="_blank" rel="noopener">sigue a @habitanteuno</a>. Luego elige cómo será tu personita: solo se puede una vez.</p>
+<fieldset class="genero"><legend>¿Cómo es tu personita?</legend><div><label><input type="radio" name="ag" value="f"><span>Chica</span></label><label><input type="radio" name="ag" value="m"><span>Chico</span></label><label><input type="radio" name="ag" value="n"><span>No binario</span></label></div></fieldset>
+<fieldset class="genero"><legend>¿Qué quieres que pase al llegar al millón?</legend><div><label><input type="radio" name="ab" value="millon"><span>Llegar y ver qué pasa</span></label><label><input type="radio" name="ab" value="freno"><span>Frenar y salvar el planeta</span></label></div></fieldset>
+<p class="mensaje">Tu mensaje: <b id="amen">VIVO</b></p><p class="ayuda">Lo que no elijas lo decide el planeta.</p>
+<div class="acciones"><button type="button" id="aenv">Copiar mensaje y abrir Instagram</button><button class="sec" value="cerrar">Cerrar</button></div><p role="status" id="aest"></p></form></dialog>
 <section class="banda hondo" id="personita" hidden><div class="persona" id="res"></div></section>
 <section class="banda mar"><p class="relato" id="relato"></p><p class="nota" id="ej" hidden>Datos de ejemplo hasta que se publique el primer censo.</p></section>
 <section class="banda col2"><div><h2>Preparación ante la catástrofe</h2><div class="barras" id="prep"></div></div><div><h2>Dos formas de mirar al millón</h2><div id="bandos"></div><h2 style="margin-top:36px">Problemas de hoy</h2><ul class="limpia" id="prob"></ul></div></section>
@@ -193,6 +201,12 @@ dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 
   }
 
   // mundo: { pob, voc, turnos, ciudades, tz, situacion, millon }
+  // Profecía elegida por cada cual (semilla → millon | freno): manda sobre la que toca al azar
+  const BANDO = new Map(), PROFECIAS = { millon: 'llegar', freno: 'frenar' };
+  const leerBandos = o => { for (const b of Object.keys(PROFECIAS)) for (const s of (o && o[b] || '').split(' ')) if (s) BANDO.set(parseInt(s, 36), b); };
+  const escribirBandos = l => { const o = {}; for (const x of l) if (PROFECIAS[x.b]) o[x.b] = (o[x.b] ? o[x.b] + ' ' : '') + x.s.toString(36); return o; };
+  // Mensaje único para ser habitante: «VIVO, chica, frenar»
+  const PALABRA = { m: 'chico', f: 'chica', n: 'no binario' }, mensaje = (x, b) => ['VIVO', PALABRA[x], PROFECIAS[b]].filter(Boolean).join(', ');
   function persona(semilla, n, mundo) {
     const r = azar(semilla), num = n || (mundo.pob || 0) + 1;
     const rol = pesado(pesosRol(num, mundo.voc), r()), turno = pesado(pesosTurno(num, mundo.turnos), r());
@@ -202,7 +216,7 @@ dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 
     const tiene = q => rasgos.some(x => x.r === q);
     let b = r() - .5;
     for (const [q, v] of [['valiente', .3], ['curiosa', .3], ['aventurera', .3], ['competitiva', .3], ['caótica', .2], ['miedosa', -.4], ['tranquila', -.3], ['hogareña', -.3], ['ordenada', -.2], ['generosa', -.2]]) if (tiene(q)) b += v;
-    return { semilla, n: n || null, rol, turno, rasgos, tiene, mania: manias, sueno, bando: b > 0 ? 'millon' : 'freno', aspecto: { piel: r(), pelo: r(), peinado: r(), ropa: r(), ojos: r() } };
+    return { semilla, n: n || null, rol, turno, rasgos, tiene, mania: manias, sueno, bando: BANDO.get(semilla) || (b > 0 ? 'millon' : 'freno'), aspecto: { piel: r(), pelo: r(), peinado: r(), ropa: r(), ojos: r() } };
   }
   const semillaUsuario = u => typeof u === 'number' ? u : huella('gakundo:' + norm(u));
   const semillaNumero = n => huella('gakundo#' + n);
@@ -306,6 +320,8 @@ dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 
   }
 
   // Vínculos simétricos: si 12 es amiga de 13, 13 es amiga de 12.
+  // Personitas sin historia de amor, por decisión propia (semillas)
+  const SIN_AMOR = new Set([5757322915084093]);
   function vinculos(p, mundo, buscar) {
     if (!p.n) return [];
     const max = mundo.maxN || mundo.pob, out = [];
@@ -318,7 +334,7 @@ dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 
     };
     for (const [tipo, k, prob] of [['amistad', 1, 1], ['rivalidad', 6, .6], ['amor', 11, .4]]) {
       const m = par(k); if (!m || clave(tipo, m) > prob) continue;
-      const q = buscar(m); if (!q) continue;
+      const q = buscar(m); if (!q || (tipo === 'amor' && (SIN_AMOR.has(p.semilla) || SIN_AMOR.has(q.semilla)))) continue;
       out.push({ tipo, n: m, p: q, texto: elige(TX[tipo], clave(tipo + 'x', m)) });
     }
     return out;
@@ -366,7 +382,7 @@ dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 
     let prev = 0; return lista.map(x => { const e = x.s.toString(36) + ',' + (x.dia ? x.dia.toString(36) : '') + (x.n === prev + 1 ? '' : ',' + x.n.toString(36)); prev = x.n; return e; }).join(' ');
   }
 
-  g.Motor = { norm, valido, huella, azar, dado, elige, ROLES, IDS, TURNOS, persona, semillaUsuario, semillaNumero, hora, turnoDeHora, ahora, vinculos, mascota, despues, economia, pesosRol, pesosTurno, FASES, num, esc, may, leerCenso, escribirCenso, GENEROS, adj, habitante, marca, leerGen, escribirGen, oleada };
+  g.Motor = { norm, valido, huella, azar, dado, elige, ROLES, IDS, TURNOS, persona, semillaUsuario, semillaNumero, hora, turnoDeHora, ahora, vinculos, mascota, despues, economia, pesosRol, pesosTurno, FASES, num, esc, may, leerCenso, escribirCenso, GENEROS, adj, habitante, marca, leerGen, escribirGen, oleada, BANDO, PROFECIAS, leerBandos, escribirBandos, mensaje };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script><script>// Dibuja el planeta. El encuadre y los continentes no cambian nunca: solo cambia lo que hacen sus habitantes.
 (function (g) {
@@ -700,12 +716,13 @@ dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 
   const hh = n => String(n).padStart(2, '0') + ':00';
   // reg: { n, dia, baja } o null
   function ficha(usuario, semilla, reg, mundo, buscar) {
-    const p = M.marca(M.persona(semilla, reg && reg.n, mundo), reg && reg.g); if (reg && reg.dia) p.llegada = reg.dia; const a = M.ahora(p, mundo, Date.now()), T = M.TURNOS[p.turno], vs = M.vinculos(p, mundo, buscar);
+    const p = M.marca(M.persona(semilla, reg && reg.n, mundo), reg && reg.g); if (reg && M.PROFECIAS[reg.b]) p.bando = reg.b; if (reg && reg.dia) p.llegada = reg.dia; const a = M.ahora(p, mundo, Date.now()), T = M.TURNOS[p.turno], vs = M.vinculos(p, mundo, buscar);
     const hoy = a.hora.dia, dias = reg && reg.dia ? Math.max(0, hoy - reg.dia) : null, bando = p.bando === 'millon' ? 'Quiere llegar al millón' : 'Quiere frenar antes del millón';
     const desde = reg ? (reg.dia ? `${fechaLarga(reg.dia)} (${dias === 0 ? 'hoy' : dias === 1 ? 'ayer' : 'hace ' + num(dias) + ' días'})` : 'Fecha sin registrar') : 'Pendiente del próximo censo';
     const pasa = a.llevan != null ? a.llevan / 8 * 100 : 0;
     const dat = [['Función', M.ROLES[p.rol].n], ['Turno', `${T.n}, de ${hh(T.ini)} a ${hh(T.fin)}`], ['Habitante desde', desde], ['La profecía', bando], ...(p.g ? [['Género', M.GENEROS[p.g]]] : []), ['Manía', may(p.mania)], ['Sueño', may(p.sueno)]], ms = M.mascota(p), luego = M.despues(p, mundo, Date.now(), 3); dat.push(['Compañía', ms ? ms.texto : 'Va por libre']); if (!['catastrofe', 'extincion'].includes(mundo.situacion)) { const e = M.economia(p, hoy, mundo), mo = n => num(n) + (n === 1 ? ' moneda' : ' monedas'); dat.push(['Ahorros', `${mo(e.ahorros)}. Gana ${e.gana} al día`], e.fuera ? ['De viaje', `${may(e.nombre)}. ${e.quedan > 1 ? 'Vuelve en ' + e.quedan + ' días' : 'Vuelve mañana'}`] : ['Próximo viaje', `${may(e.nombre)}. Cuesta ${e.precio} y ${e.faltan > 1 ? 'saldrá en ' + e.faltan + ' días' : 'sale mañana'}`]); }
-    const elige = !reg || !reg.elige ? (reg && reg.pie ? `<div class="genero">${reg.pie}</div>` : '') : `<fieldset class="genero"><legend>¿Cómo es tu personita?</legend><div>${Object.entries(M.GENEROS).map(([k, t]) => `<label><input type="radio" name="genero" value="${k}"${p.g === k ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>${reg.pie || ''}</fieldset>`;
+    const grupo = (nom, titulo, ops, v) => `<fieldset class="genero"><legend>${titulo}</legend><div>${ops.map(([k, t]) => `<label><input type="radio" name="${nom}" value="${k}"${v === k ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
+    const elige = !reg ? '' : (reg.elige ? grupo('genero', '¿Cómo es tu personita?', Object.entries(M.GENEROS), p.g) : '') + (reg.eligeB ? grupo('profecia', '¿Qué quieres que pase al llegar al millón?', [['millon', 'Llegar y ver qué pasa'], ['freno', 'Frenar y salvar el planeta']], reg.b) : '') + (reg.pie ? `<div class="genero">${reg.pie}</div>` : '');
     return { p, a, html: `<div class="cuadro">${escena(p, a, mundo)}<span class="reloj">${a.hora.texto} en el planeta</span></div>
       <div class="datos"><div><h3>@${esc(usuario)}</h3><p class="quien">${p.g === 'm' || p.g === 'f' ? 'Es' : 'Una personita'} ${M.adj(M.ROLES[p.rol].adj, p.g)}, ${lista(p.rasgos.map(x => x.g + ' ' + M.adj(x.r, p.g)))}.</p>
       ${reg ? '' : '<p class="aviso">Todavía no figura en el censo. Así será en el planeta en cuanto se registre su llegada.</p>'}
@@ -1556,14 +1573,15 @@ dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 
   }
   g.Planeta3D = { crear };
 })(window);
-</script><script>window.PLANETA={"v":1,"fecha":"2026-12-29","dia":1,"pob":104,"fase":"La primera aldea","faltan":999896,"relato":"Día 1. 104 habitantes.\n\nEn la aldea ya hay más tejados que hogueras.\n\nUna personita pescadora y valiente ha sacado a tres personas de un derrumbe. No quiere que se sepa.\n\n¿Quién será el siguiente?","ejemplo":false,"prep":[["Refugios",8],["Alerta",10],["Salud",5],["Reservas",21],["Unión",13]],"problemas":["Hay muy pocas manos para curar.","Hay más habitantes que techos seguros.","Nadie sabe leer las señales del cielo."],"construcciones":[["hogueras","2"],["casas","29"],["taller","1"]],"roles":[["Agricultura",26],["Pesca",16],["Construcción",12],["Exploración",12],["Arte",9],["Guardia",7],["Enseñanza",7],["Ciencia",5],["Cocina",4],["Medicina",3],["Ingeniería",3]],"bandos":51,"destacados":[["La primera persona en llegar","Una personita cocinera y bromista"],["Construyó la primera casa","Una personita constructora y competitiva"],["Encendió el primer telescopio","Una personita científica y perezosa"],["Dibujó el primer mapa","Una personita exploradora y valiente"],["Provocó un incendio y descubrió el vidrio","Una personita pescadora y caótica"],["Llegó en el puesto 100","Una personita pescadora y valiente"]],"decisiones":[],"vista":{"pob":104,"situacion":"normal","tipo":"","dano":0,"obras":[],"pasado":false},"mundo":{"pob":104,"tz":"Europe/Madrid","voc":[],"turnos":[],"ciudades":[],"situacion":"normal","millon":null,"maxN":104},"censo":"1kostmtyv5p,g28 1sx0k1qpnl2,g28 1fe75p9uzcq,g28 1ohpkpq363d,g28 1j6qi1yg9fm,g28 bttx0agqnm,g28 a6ypm24dvf,g28 1m2qu8rljkv,g28 13zbtspcfzn,g28 1vza1b1jjc0,g28 2cvjwy3obpz,g28 cbhhpjnyvr,g28","gen":{},"bajas":""};</script>
+</script><script>window.PLANETA={"ban":{},"v":1,"fecha":"2026-12-30","dia":2,"pob":112,"fase":"La primera aldea","faltan":999888,"relato":"Día 2. 112 habitantes. Han llegado 2 desde la última crónica.\n\nEn la aldea ya hay más tejados que hogueras.\n\nUna personita constructora y despistada duerme con las botas puestas. Hoy lo ha hecho más que nunca.\n\n¿Qué harías tú el primer día?","ejemplo":false,"prep":[["Refugios",10],["Alerta",14],["Salud",3],["Reservas",20],["Unión",15]],"problemas":["Hay muy pocas manos para curar.","Hay más habitantes que techos seguros.","Nadie sabe leer las señales del cielo."],"construcciones":[["hogueras","2"],["casas","32"],["taller","1"]],"roles":[["Agricultura",26],["Pesca",16],["Exploración",15],["Construcción",14],["Arte",9],["Guardia",8],["Enseñanza",8],["Ciencia",7],["Ingeniería",4],["Cocina",4],["Medicina",1]],"bandos":49,"destacados":[["La primera persona en llegar","Una personita cocinera y bromista"],["Construyó la primera casa","Una personita constructora y competitiva"],["Encendió el primer telescopio","Una personita científica y perezosa"],["Dibujó el primer mapa","Una personita exploradora y valiente"],["Provocó un incendio y descubrió el vidrio","Una personita pescadora y caótica"],["Llegó en el puesto 100","Una personita pescadora y valiente"]],"decisiones":[],"vista":{"pob":112,"situacion":"normal","tipo":"","dano":0,"obras":[],"pasado":false},"mundo":{"pob":112,"tz":"Europe/Madrid","voc":[],"turnos":[],"ciudades":[],"situacion":"normal","millon":null,"maxN":112},"censo":"1kostmtyv5p,g28 1sx0k1qpnl2,g28 1fe75p9uzcq,g28 1ohpkpq363d,g28 1j6qi1yg9fm,g28 bttx0agqnm,g28 a6ypm24dvf,g28 1m2qu8rljkv,g28 13zbtspcfzn,g28 1vza1b1jjc0,g28 2cvjwy3obpz,g28 cbhhpjnyvr,g28 8yvok85b5e,g28 18225cabhu9,g28","gen":{"m":"1 c"},"bajas":""};</script>
 <script>{
-const D=window.PLANETA,{num,esc,norm,valido}=Motor,$=i=>document.getElementById(i),censo=Motor.leerCenso(D.censo),bajas=new Set((D.bajas||'').split(' ').filter(Boolean).map(x=>parseInt(x,36)));
+const D=window.PLANETA,{num,esc,norm,valido}=Motor;Motor.leerBandos(D.ban);const $=i=>document.getElementById(i),censo=Motor.leerCenso(D.censo),bajas=new Set((D.bajas||'').split(' ').filter(Boolean).map(x=>parseInt(x,36)));
 const mundo={...D.mundo,pob:D.pob};let marca=null,actual=null;
 const pinta=()=>{if(!P3)Planeta.dibujar($('cv'),D.vista,{marca,suelto:true})};
 $('pob').textContent=num(D.pob);$('linea').textContent=(D.pob===1?'habitante. ':'habitantes. ')+D.fase+'.'+(D.faltan>0?' Faltan '+num(D.faltan)+' para el millón.':'');
 $('relato').textContent=D.relato;$('ej').hidden=!D.ejemplo;
-const gen=Motor.leerGen(D.gen),hecho=new Map(),mio=u=>{let x=hecho.get(u);try{x=x||localStorage.getItem('genero:'+u)}catch(e){}return Motor.GENEROS[x]?x:''};let prueba={};
+const gen=Motor.leerGen(D.gen),hecho=new Map(),guardado=(k,ops)=>{let x=hecho.get(k);try{x=x||localStorage.getItem(k)}catch(e){}return ops[x]?x:''},guarda=(k,v)=>{if(!v)return;try{localStorage.setItem(k,v)}catch(e){}hecho.set(k,v)},mioG=u=>guardado('genero:'+u,Motor.GENEROS),mioB=u=>guardado('profecia:'+u,Motor.PROFECIAS);let prueba={};
+const envia=(t,donde)=>{const di=ok=>{donde.textContent=ok?'Mensaje copiado: «'+t+'». Pégalo en el chat con @habitanteuno y envíalo.':'Escribe en el chat con @habitanteuno: «'+t+'».'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>di(true),()=>di(false));else di(false);open('https://ig.me/m/habitanteuno','_blank','noopener')};
 const porN=n=>{const e=censo.porN.get(n);const q=Motor.persona(e?e.s:Motor.semillaNumero(n),n,mundo);if(e&&e.dia)q.llegada=e.dia;return Motor.marca(q,gen.get(n))};
 const P3=Planeta3D.crear($('globo'),{vista:D.vista,mundo,porN,lado:true,alCargar:q=>{$('carga').hidden=q>=1},alContar:(d,t)=>{$('vivos').textContent=!t?'':D.pob>t?`Ahora ves a ${num(d)} despiertos y ${num(t-d)} durmiendo, de una muestra de ${num(t)} habitantes.`:`Ahora mismo: ${num(d)} despiertos, ${num(t-d)} durmiendo.`}});
 if(!P3){$('carga').hidden=true;$('cv').hidden=false;$('mas').parentNode.hidden=true;pinta()}else $('res').classList.add('viva');
@@ -1575,11 +1593,14 @@ $('bandos').innerHTML=`<div class="bandos"><i style="width:${D.bandos}%"></i><u>
 $('prob').innerHTML=D.problemas.map(x=>`<li>${esc(x)}</li>`).join('');$('obras').innerHTML=D.construcciones.map(x=>`<span><b>${esc(x[1])}</b>${esc(x[0])}</span>`).join('');
 $('dest').innerHTML=D.destacados.map(x=>`<li><b>${esc(x[0])}</b><br>${esc(x[1])}</li>`).join('')||'<li>Todavía nadie. El primer sitio está libre.</li>';
 $('dec').innerHTML=D.decisiones.map(x=>`<li><b>${esc(x[1])}</b><br><small>${esc(x[0])} Con ${num(x[2])} habitantes.</small></li>`).join('');$('sdec').hidden=!D.decisiones.length;if(!D.pob)document.querySelectorAll('section.col2').forEach(x=>x.hidden=true);
-function mostrar(u,vuela){const s=Motor.semillaUsuario(u),reg=censo.porS.get(s);if(!reg||bajas.has(s)){$('personita').hidden=true;$('res').innerHTML='';$('msg').textContent=bajas.has(s)?'@'+u+' dejó el planeta. Si vuelve a seguir la cuenta, regresará en el próximo censo.':'@'+u+' todavía no vive en el planeta. Para ser habitante, sigue a @habitanteuno y mándanos un mensaje con la palabra VIVO.';marca=null;actual=null;P3&&P3.vuelve();pinta();return}
-const x=mio(u),of=gen.get(reg.n)||'',pr=!of&&!x&&prueba.u===u?prueba.g:'',nom=k=>Motor.GENEROS[k].toLowerCase(),pie=of?'':x?'<p><b>Has elegido: '+nom(x)+'.</b> Envíanos el mensaje desde tu Instagram y todo el mundo verá así a tu personita en la próxima actualización.</p><button type="button" id="bgen">Copiar mensaje y abrir Instagram</button><p role="status" id="mgen"></p>':pr?'<p>Así quedaría: sube para ver a tu personita. <b>Solo se puede elegir una vez.</b></p><button type="button" id="bfijo">Confirmar: '+nom(pr)+'</button>':'<p>Prueba las opciones antes de confirmar. Solo se puede elegir una vez.</p>',r=Ficha.ficha(u,s,{...reg,g:of||x||pr,elige:!of&&!x,pie},mundo,porN);$('res').innerHTML=r.html;$('personita').hidden=false;$('msg').textContent='';marca=Planeta.sitio(r.a.tipo,s,D.pob);pinta();if(P3&&vuela)P3.enfoca(r.p,u);actual=u}
-$('res').addEventListener('change',e=>{if(e.target.name!=='genero'||!actual)return;const v=e.target.value;prueba={u:actual,g:v};mostrar(actual,true);const i=$('res').querySelector('input[value="'+v+'"]');i&&i.focus({preventScroll:true})});
-$('res').addEventListener('click',e=>{if(e.target.id==='bfijo'&&prueba.u===actual&&!mio(actual)){try{localStorage.setItem('genero:'+actual,prueba.g)}catch(e){}hecho.set(actual,prueba.g);mostrar(actual);const q=$('bgen');q&&q.focus({preventScroll:true});return}if(e.target.id!=='bgen')return;const t='Mi personita: '+Motor.GENEROS[mio(actual)].toLowerCase(),di=ok=>{$('mgen').textContent=ok?'Mensaje copiado: «'+t+'». Pégalo en el chat con @habitanteuno.':'Escribe en el chat con @habitanteuno: «'+t+'».'};
-if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>di(true),()=>di(false));else di(false);open('https://ig.me/m/habitanteuno','_blank','noopener')});
+function mostrar(u,vuela){const s=Motor.semillaUsuario(u),reg=censo.porS.get(s);if(!reg||bajas.has(s)){$('personita').hidden=true;$('res').innerHTML='';$('msg').textContent=bajas.has(s)?'@'+u+' dejó el planeta. Si vuelve a seguir la cuenta, regresará en el próximo censo.':'@'+u+' todavía no vive en el planeta. Para ser habitante, sigue a @habitanteuno y mándanos VIVO: pulsa «Quiero ser habitante».';$('palta').hidden=false;marca=null;actual=null;P3&&P3.vuelve();pinta();return}
+const of=gen.get(reg.n)||'',ob=Motor.BANDO.get(s)||'',xg=of?'':mioG(u),xb=ob?'':mioB(u),pv=prueba.u===u?prueba:{},fg=!of&&!xg,fb=!ob&&!xb,cerrado=!fg&&!fb,pg=fg?pv.g||'':'',pb=fb?pv.b||'':'',todo=(!fg||pg)&&(!fb||pb),texto=Motor.mensaje(of||xg,ob||xb),
+pie=of&&ob?'':cerrado?'<p><b>Ya has elegido.</b> Envíanos «'+texto+'» desde tu Instagram y todo el mundo verá así a tu personita después de un próximo censo.</p><button type="button" id="bgen">Copiar mensaje y abrir Instagram</button><p role="status" id="mgen"></p>':todo?'<p>Así quedaría: sube para ver a tu personita. <b>Solo se puede elegir una vez.</b></p><button type="button" id="bfijo">Confirmar</button>':'<p>Prueba las opciones antes de confirmar. Solo se puede elegir una vez.</p>',r=Ficha.ficha(u,s,{...reg,g:of||xg||pg,b:ob||xb||pb,elige:fg,eligeB:fb,pie},mundo,porN);$('palta').hidden=true;$('res').innerHTML=r.html;$('personita').hidden=false;$('msg').textContent='';marca=Planeta.sitio(r.a.tipo,s,D.pob);pinta();if(P3&&vuela)P3.enfoca(r.p,u);actual=u}
+$('res').addEventListener('change',e=>{const c={genero:'g',profecia:'b'}[e.target.name];if(!c||!actual)return;const v=e.target.value;prueba={...(prueba.u===actual?prueba:{}),u:actual,[c]:v};mostrar(actual,c==='g');const i=$('res').querySelector('input[value="'+v+'"]');i&&i.focus({preventScroll:true})});
+$('res').addEventListener('click',e=>{const s=actual&&Motor.semillaUsuario(actual);if(e.target.id==='bfijo'&&prueba.u===actual){guarda('genero:'+actual,prueba.g);guarda('profecia:'+actual,prueba.b);mostrar(actual);const q=$('bgen');q&&q.focus({preventScroll:true});return}
+if(e.target.id==='bgen')envia(Motor.mensaje(gen.get(censo.porS.get(s).n)||mioG(actual),Motor.BANDO.get(s)||mioB(actual)),$('mgen'))});
+const elegido=n=>($('falta').querySelector('input[name='+n+']:checked')||{}).value,suMensaje=()=>Motor.mensaje(elegido('ag'),elegido('ab'));
+$('balta').onclick=()=>$('alta').showModal();$('falta').addEventListener('change',()=>{$('amen').textContent=suMensaje();$('aest').textContent=''});$('aenv').onclick=()=>envia(suMensaje(),$('aest'));
 $('f').addEventListener('submit',e=>{e.preventDefault();const u=norm($('usuario').value);if(!valido(u)){$('msg').textContent='Escribe un usuario de Instagram: letras, números, puntos y guiones bajos.';return}
 $('usuario').blur();mostrar(u,true);if(P3)$('globo').scrollIntoView({behavior:calma,block:innerWidth<=820?'center':'start'});else if(!$('personita').hidden)$('personita').scrollIntoView({behavior:calma})});
 setInterval(()=>{if(actual)mostrar(actual)},60000);
