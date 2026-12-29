@@ -1,10 +1,8 @@
-name: Copia diaria
-# Trae la página de Gakundo/Gakundo después de su censo de madrugada. Si algo no cuadra, la página se queda como está.
+name: Copia de cada hora
+# Trae la página de Gakundo/Gakundo después del censo de cada hora (minuto 17). Si algo no cuadra, la página se queda como está.
 on:
   schedule:
-    - cron: '17 5 * * *'
-    - cron: '17 7 * * *'
-    - cron: '17 11 * * *'
+    - cron: '32 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -32,7 +30,7 @@ jobs:
         run: |
           git add index.html
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
-          git -c user.name=planeta -c user.email=planeta@users.noreply.github.com commit -qm "Copia diaria del planeta"
+          git -c user.name=planeta -c user.email=planeta@users.noreply.github.com commit -qm "Copia del planeta"
           git push -q
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
           echo "Página actualizada"
