@@ -22,6 +22,8 @@ jobs:
           test "$(wc -c < nueva.html)" -gt 400000 || { echo "Página demasiado pequeña"; exit 1; }
           grep -q 'PLANETA={"v":' nueva.html || { echo "Faltan los datos del planeta"; exit 1; }
           tail -c 200 nueva.html | grep -q '</html>' || { echo "Página cortada"; exit 1; }
+          # El buscador sale siempre vacío: no recuerda el último usuario buscado
+          sed -i "s/try{localStorage.setItem('yo',u)}catch(e){}//;s/try{const u=localStorage.getItem('yo');if(u&&valido(u)){\$('usuario').value=u}}catch(e){}/try{localStorage.removeItem('yo')}catch(e){}\$('usuario').value='';/" nueva.html
           mv nueva.html index.html
           grep -o '"fecha":"[0-9-]*","dia":[0-9]*,"pob":[0-9]*' index.html | head -1
       - name: Publicar si ha cambiado
