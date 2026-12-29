@@ -1,0 +1,36 @@
+name: Copia diaria
+# Trae la página de Gakundo/Gakundo después de su censo de madrugada. Si algo no cuadra, la página se queda como está.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+    - cron: '17 7 * * *'
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: copia-diaria
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar y comprobar la página
+        run: |
+          curl -fsSL --retry 3 --max-time 60 "https://gakundo.github.io/Gakundo/?copia=$GITHUB_RUN_ID" -o nueva.html
+          test "$(wc -c < nueva.html)" -gt 400000 || { echo "Página demasiado pequeña"; exit 1; }
+          grep -q 'PLANETA={"v":' nueva.html || { echo "Faltan los datos del planeta"; exit 1; }
+          tail -c 200 nueva.html | grep -q '</html>' || { echo "Página cortada"; exit 1; }
+          mv nueva.html index.html
+          grep -o '"fecha":"[0-9-]*","dia":[0-9]*,"pob":[0-9]*' index.html | head -1
+      - name: Publicar si ha cambiado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add index.html
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git -c user.name=planeta -c user.email=planeta@users.noreply.github.com commit -qm "Copia diaria del planeta"
+          git push -q
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          echo "Página actualizada"
