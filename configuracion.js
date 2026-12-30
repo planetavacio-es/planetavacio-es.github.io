@@ -46,6 +46,12 @@ window.CONFIGURACION = {
   // problema: 'casas', 'salud', 'comida' o 'guardia' (el problema principal de ese día)
   cronicas: [
     {
+      fecha: '2026-12-31',
+      texto: 'Última noche del año. La aldea estrena valle, con un lago al lado y la sierra nevada al fondo. Somos {poblacion} habitantes alrededor de un solo fuego, y hoy nadie quiere irse a dormir pronto.',
+      problema: 'casas',
+      final: '¿Quién será la primera persona en llegar en 2027?',
+    },
+    {
       fecha: '2026-12-30',
       texto: 'Ya son {poblacion} habitantes. Anoche se sentaron alrededor del mismo fuego y nadie quiso irse. Esta mañana lo han llamado aldea.',
       problema: 'casas',
