@@ -40,6 +40,8 @@
       if (c === 'c') s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vHu;reflectedLight.directDiffuse*=mix(1.,vHu,.45);');
     } else s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float borde;');
     s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + (c === 's' ? '\nfloat pielK=0.;' : '') + LUZ);
+    // En el borde del terreno puede salir un número imposible, y el resplandor lo convertía en una mancha blanca
+    s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n{vec3 q=clamp(gl_FragColor.rgb,0.,40.);float s=q.r+q.g+q.b;gl_FragColor.rgb=s>30.||s<=0.?diffuseColor.rgb*.35:q;}');
   }
   let listo = false;
   function materiales(T, movil) {
