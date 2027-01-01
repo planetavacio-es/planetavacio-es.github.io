@@ -6,7 +6,7 @@
 // ============================================================
 window.CONFIGURACION = {
 
-  seguidores: 119,                       // seguidores de @habitanteuno en Instagram
+  seguidores: 134,                       // seguidores de @habitanteuno en Instagram
   actualizado: '2026-12-30 22:00',       // cuándo has cambiado estos datos por última vez (año-mes-día hora)
   diaActual: { numero: 2, fecha: '2026-12-30' },  // un día y su fecha: la web cuenta los siguientes sola
   horaCronica: '',                       // hora a la que publicas la crónica, por ejemplo '20:00'
@@ -45,6 +45,12 @@ window.CONFIGURACION = {
   // Crónica de cada día. La más nueva, la primera. {poblacion} se cambia solo por los habitantes de ESE día.
   // problema: 'casas', 'salud', 'comida' o 'guardia' (el problema principal de ese día)
   cronicas: [
+    {
+      fecha: '2027-01-01',
+      texto: 'Primer día de 2027. La hoguera ha aguantado encendida toda la noche y la aldea se despierta despacio. Somos {poblacion} habitantes y un año entero por estrenar.',
+      problema: 'casas',
+      final: 'Quedan cuatro días para ponerle nombre al planeta. ¿Cómo lo llamarías?',
+    },
     {
       fecha: '2026-12-31',
       texto: 'Última noche del año. La aldea estrena valle, con un lago al lado y la sierra nevada al fondo. Somos {poblacion} habitantes alrededor de un solo fuego, y hoy nadie quiere irse a dormir pronto.',
