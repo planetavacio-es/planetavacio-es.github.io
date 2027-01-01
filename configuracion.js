@@ -32,7 +32,11 @@ window.CONFIGURACION = {
   construcciones: [
     { tipo: 'hoguera', cantidad: 1 },
     { tipo: 'casa', cantidad: 8 },
+    { tipo: 'faro', cantidad: 1 },
   ],
+
+  // Oficio concreto de un habitante, por su número. Solo cambia el nombre que se lee; la función se cambia en la base de datos
+  oficios: { 38: 'Ciencia (química)' },
 
   // Hitos históricos. «numero» es el número de habitante; su @usuario, función y personalidad salen solos
   hitos: [
