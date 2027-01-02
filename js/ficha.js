@@ -1,4 +1,4 @@
-// Escena de la personita y su ficha. Lo usan la página pública y el estudio.
+// Dibujo plano de cada Nupi, para la tarjeta y los retratos.
 (function (g) {
   'use strict';
   const M = g.Motor, { esc, num, may } = M;

@@ -1,4 +1,4 @@
-// Motor de habitantes. Todo es determinista: el mismo usuario es siempre la misma personita,
+// Motor de habitantes. Todo es determinista: el mismo usuario es siempre el mismo Nupi,
 // en cualquier dispositivo y sin servidor.
 (function (g) {
   'use strict';
@@ -34,7 +34,7 @@
     return pares[pares.length - 1][0];
   }
 
-  // Funciones. adj concuerda con «personita». Trabajos: [población mínima, lugar, texto]
+  // Funciones. adj va en femenino y se adapta con adj(). Trabajos: [población mínima, lugar, texto]
   const ROLES = {
     agricultura: { n: 'Agricultura', adj: 'agricultora', peso: 14, t: [
       [0, 'campo', 'abre surcos en la tierra rosada'], [0, 'campo', 'riega los primeros brotes'], [10, 'campo', 'recoge la cosecha del día'],
@@ -74,11 +74,12 @@
 
   const PARES = [['valiente', 'miedosa'], ['sociable', 'solitaria'], ['trabajadora', 'perezosa'], ['curiosa', 'despistada'], ['soñadora', 'práctica'],
     ['ordenada', 'caótica'], ['generosa', 'orgullosa'], ['competitiva', 'tranquila'], ['aventurera', 'hogareña'], ['bromista', 'seria']];
-  // Género de la personita: lo marca cada habitante. m, f, n (no binario) o nada. Sin marcar o no binario se habla de «la personita».
+  // Género del Nupi: lo marca cada cual. m, f, n (no binario) o nada. Solo con f se habla en femenino; en los demás concuerda con «el Nupi».
   const GENEROS = { f: 'Femenino', m: 'Masculino', n: 'No binario' };
-  const adj = (w, x) => x !== 'm' || /(ista|e)$/.test(w) ? w : w === 'guardiana' ? 'guardián' : w.replace(/ora$/, 'or').replace(/a$/, 'o');
-  const RASGO = new RegExp('\\b(' + PARES.flat().join('|') + ')\\b', 'g'), segun = (t, x) => x === 'm' ? t.replace(RASGO, w => adj(w, x)) : t;
-  const habitante = (x, n) => (x === 'm' ? 'el habitante ' : x === 'n' ? 'la personita ' : 'la habitante ') + n;
+  const tr = s => g.Idioma ? g.Idioma.x(s) : s, ing = () => g.Idioma && g.Idioma.en;
+  const adj = (w, x) => ing() ? tr(w) : x === 'f' || /(ista|e)$/.test(w) ? w : w === 'guardiana' ? 'guardián' : w.replace(/ora$/, 'or').replace(/a$/, 'o');
+  const RASGO = new RegExp('\\b(' + PARES.flat().join('|') + ')\\b', 'g'), segun = (t, x) => x !== 'f' && !ing() ? t.replace(RASGO, w => adj(w, x)) : t;
+  const habitante = (x, n) => 'el Nupi ' + n;
   function marca(p, x) { if (!GENEROS[x]) return p; p.g = x; const h = p.aspecto.peinado; if (x === 'm') p.aspecto.peinado = h * .249; if (x === 'f') p.aspecto.peinado = .25 + h * .749; return p; }
   const leerGen = o => { const m = new Map(); for (const x of Object.keys(GENEROS)) for (const n of (o && o[x] || '').split(' ')) if (n) m.set(parseInt(n, 36), x); return m; };
   const escribirGen = l => { const o = {}; for (const x of l) if (GENEROS[x.g]) o[x.g] = (o[x.g] ? o[x.g] + ' ' : '') + x.n.toString(36); return o; };
@@ -89,7 +90,7 @@
     'pregunta la hora aunque la sepa', 'inventa refranes', 'sigue a las hormigas'];
   const SUENOS = ['ver el otro lado del planeta', 'construir una casa sobre el agua', 'que una calle lleve su nombre', 'saber qué hay detrás de la estrella roja', 'aprender a volar',
     'tener un huerto enorme', 'escribir la historia del planeta', 'cruzar el mar a remo', 'inventar una palabra que use todo el mundo', 'dormir una semana entera',
-    'encontrar al primer habitante y darle las gracias', 'estar de guardia el día del millón', 'domesticar un animal que aún no existe', 'subir a la cima más alta',
+    'encontrar al primer Nupi y darle las gracias', 'estar de guardia el día del millón', 'domesticar un animal que aún no existe', 'subir a la cima más alta',
     'abrir una panadería', 'componer el himno del planeta', 'oír el silencio del principio', 'que nadie se quede fuera de los refugios'];
 
   const TURNOS = { alba: { n: 'Turno del alba', ini: 6, fin: 14, dormir: 21.5 }, tarde: { n: 'Turno de tarde', ini: 14, fin: 22, dormir: 1 }, noche: { n: 'Turno de noche', ini: 22, fin: 6, dormir: 7.5 } };
@@ -134,7 +135,7 @@
   const semillaUsuario = u => typeof u === 'number' ? u : huella('gakundo:' + norm(u));
   const semillaNumero = n => huella('gakundo#' + n);
 
-  // De una fila de la base de datos a su personita. Función, turno, rasgos y bando vienen ya decididos y no cambian nunca
+  // De una fila de la base de datos a su Nupi. Función, turno, rasgos y bando vienen ya decididos y no cambian nunca
   function deFila(x) {
     const r = azar(x.s); for (let i = 0; i < 18; i++) r(); const mania = elige(MANIAS, r()), sueno = elige(SUENOS, r()); r(); const rasgos = x.r.map(([a, b]) => ({ r: a, g: b }));
     const as = { piel: r(), pelo: r(), peinado: r(), ropa: r(), ojos: r() }; // mismo orden que siempre: nadie cambia de cara
@@ -157,7 +158,7 @@
   const entre = (h, a, b) => { a = (a + 24) % 24; b = (b + 24) % 24; return a < b ? h >= a && h < b : h >= a || h < b; };
 
   const OCIO = {
-    sociable: [['plaza', 'charla en la plaza con media aldea'], ['plaza', 'presenta a dos habitantes que no se conocían']],
+    sociable: [['plaza', 'charla en la plaza con media aldea'], ['plaza', 'presenta a dos Nupis que no se conocían']],
     solitaria: [['bosque', 'pasea a solas por el bosque'], ['monte', 'busca un sitio donde no se oiga a nadie']],
     curiosa: [['monte', 'explora una zona que no sale en los mapas'], ['mar', 'mira qué ha traído la marea']],
     soñadora: [['mirador', 'mira las estrellas'], ['mirador', 'busca formas en el cielo']],
@@ -165,7 +166,7 @@
     perezosa: [['casa', 'descansa en la puerta de casa sin ningún plan'], ['casa', 'aplaza todo para mañana']],
     aventurera: [['monte', 'escala una pared de roca'], ['mar', 'rema hasta perder de vista la costa']],
     hogareña: [['casa', 'arregla la cocina de su casa'], ['casa', 'prepara té para quien pase']],
-    generosa: [['plaza', 'reparte comida a quien llega nuevo'], ['obra', 'ayuda a otra personita con su tejado']],
+    generosa: [['plaza', 'reparte comida a quien llega nuevo'], ['obra', 'ayuda a otro Nupi con su tejado']],
     orgullosa: [['plaza', 'cuenta otra vez su mejor hazaña'], ['casa', 'pule la placa con su nombre']],
     valiente: [['bosque', 'cruza el bosque de noche por una apuesta'], ['torre', 'acompaña a la guardia sin que se lo pidan']],
     miedosa: [['casa', 'revisa los cerrojos de casa'], ['casa', 'prepara una mochila por si acaso']],
@@ -199,7 +200,7 @@
 
   function ciudadDe(p, mundo) {
     const c = mundo.ciudades || [], v = c.filter(x => !p.n || x.desde <= Math.max(p.n * 20, 1000));
-    if (!c.length) return 'la aldea';
+    if (!c.length) return ing() ? 'the village' : 'la aldea';
     return elige(v.length ? v : [c[0]], dado('casa', p.semilla)).n;
   }
   const conCiudad = (s, c) => s.replace(/\bde \{c\}/g, 'de ' + c).replace(/\{c\}/g, c);
@@ -209,8 +210,8 @@
     const t = hora(ts, mundo.tz), T = TURNOS[p.turno], pob = mundo.pob || 0, c = ciudadDe(p, mundo);
     const enTurno = entre(t.h, T.ini, T.fin);
     const hueco = Math.floor(t.h * 60 / 40), r = azar(huella([p.semilla, t.dia, hueco].join('|')));
-    const fin = (a, b, luz, extra) => Object.assign({ enTurno, hora: t, ciudad: c, tipo: a, lugar: may(conCiudad(nombreSitio(a, mundo), c)), accion: may(conCiudad(b, c)), pose: 'pie' }, extra, { luz: luz || t.h, motivo: segun(extra && extra.motivo || '', p.g) });
-    const rasgo = elige(p.rasgos, r()), porque = PORQUE[rasgo.r].replace('{g}', rasgo.g);
+    const fin = (a, b, luz, extra) => Object.assign({ enTurno, hora: t, ciudad: c, tipo: a, lugar: may(conCiudad(tr(nombreSitio(a, mundo)), c)), accion: may(conCiudad(tr(b), c)), pose: 'pie' }, extra, { luz: luz || t.h, motivo: segun(extra && extra.motivo || '', p.g) });
+    const rasgo = elige(p.rasgos, r()), porque = may(tr(PORQUE[rasgo.r]).replace('{g}', tr(rasgo.g)));
 
     if (mundo.situacion === 'extincion') return fin('memoria', 'Su luz sigue encendida sobre un planeta en silencio', 0, { pose: 'luz', estado: 'Memoria', motivo: 'Ya no hay turnos ni jornadas. Queda lo que hizo mientras hubo tiempo.' });
     if (mundo.situacion === 'catastrofe') {
@@ -221,35 +222,34 @@
       return fin('casa', m ? 'no se atreve a abrir la puerta' : 'corre para incorporarse a su puesto', 0, { enTurno: false, estado: 'Fuera de turno', pose: 'andar', motivo: m ? 'Descansaba cuando empezó. Es miedosa y tardará en salir.' : 'Descansaba cuando empezó: tardará en llegar a su puesto.' });
     }
     if (enTurno) {
-      const nivel = ROLES[p.rol].t.filter(x => x[0] <= pob), rec = nivel.slice(pob >= 1e5 ? -2 : -3), tr = elige(rec, r());
+      const nivel = ROLES[p.rol].t.filter(x => x[0] <= pob), rec = nivel.slice(pob >= 1e5 ? -2 : -3), tarea = elige(rec, r());
       const van = (t.h - T.ini + 24) % 24, malo = mundo.situacion === 'declive';
-      return fin(tr[1], tr[2], t.h, { pose: 'trabajo', estado: 'En su jornada', llevan: van, motivo: `Es ${rasgo.g} ${rasgo.r}: ${ENTRABAJO[rasgo.r]}.` + (malo ? ' Trabaja entre ruinas, pero trabaja.' : '') });
+      return fin(tarea[1], tarea[2], t.h, { pose: 'trabajo', estado: 'En su jornada', llevan: van, motivo: ing() ? `${may(tr(rasgo.g))} ${tr(rasgo.r)}: ${tr(ENTRABAJO[rasgo.r])}.` : `Es ${rasgo.g} ${rasgo.r}: ${ENTRABAJO[rasgo.r]}.` + (malo ? ' Trabaja entre ruinas, pero trabaja.' : '') });
     }
     const lenta = p.tiene('perezosa') ? 1.5 : 0, d = T.dormir;
     if (estadoEn(p.turno, !!lenta, t.h) === 'durmiendo') {
       const tarde = lenta && !entre(t.h, d, d + 8);
-      return fin('cama', tarde ? 'sigue durmiendo, aunque ya es hora de levantarse' : 'duerme', t.h, { pose: 'cama', estado: 'Durmiendo', motivo: tarde ? PORQUE.perezosa.replace('{g}', p.rasgos.find(x => x.r === 'perezosa').g) : p.tiene('soñadora') ? `Sueña con ${p.sueno}.` : `Ha terminado su jornada de 8 horas. Mientras duerme, trabaja el ${T.ini === 6 ? 'turno de noche' : T.ini === 14 ? 'turno del alba' : 'turno de tarde'}.` });
+      return fin('cama', tarde ? 'sigue durmiendo, aunque ya es hora de levantarse' : 'duerme', t.h, { pose: 'cama', estado: 'Durmiendo', motivo: tarde ? may(tr(PORQUE.perezosa).replace('{g}', tr(p.rasgos.find(x => x.r === 'perezosa').g))) : p.tiene('soñadora') ? (ing() ? `Dreams of ${tr(p.sueno)}.` : `Sueña con ${p.sueno}.`) : ing() ? `The 8-hour shift is done. Meanwhile, the ${T.ini === 6 ? 'night' : T.ini === 14 ? 'dawn' : 'afternoon'} shift is working.` : `Ha terminado su jornada de 8 horas. Mientras duerme, trabaja el ${T.ini === 6 ? 'turno de noche' : T.ini === 14 ? 'turno del alba' : 'turno de tarde'}.` });
     }
-    if (entre(t.h, T.ini - .7, T.ini)) return fin('casa', 'desayuna y se prepara para su jornada', t.h, { pose: 'pie', estado: 'Descansando', motivo: `Su jornada empieza a las ${String(T.ini).padStart(2, '0')}:00.` });
+    if (entre(t.h, T.ini - .7, T.ini)) return fin('casa', 'desayuna y se prepara para su jornada', t.h, { pose: 'pie', estado: 'Descansando', motivo: (ing() ? 'The shift starts at ' : 'Su jornada empieza a las ') + `${String(T.ini).padStart(2, '0')}:00.` });
     let ops = OCIO[rasgo.r], o = elige(ops, r());
     if (o[0] === 'mirador' && !(t.h > 19.5 || t.h < 6.5)) o = ['mirador', 'busca formas en las nubes'];
     if (rasgo.r === 'valiente' && o[0] === 'bosque' && !(t.h > 19.5 || t.h < 6.5)) o = ['bosque', 'se adentra en la parte más espesa del bosque'];
     return fin(o[0], o[1], t.h, { pose: ['monte', 'bosque'].includes(o[0]) ? 'andar' : 'pie', estado: 'Descansando', motivo: porque });
   }
 
-  // Vínculos simétricos: si 12 es amiga de 13, 13 es amiga de 12.
-  // Los vínculos salen de la base de datos: p.rel = [[número, tipo], …]. buscar(n) devuelve a quien vive en el planeta
-  function vinculos(p, mundo, buscar) { return (p.rel || []).map(([n, tipo]) => ({ tipo, n, p: buscar(n), texto: TXV(tipo, p.n, n) })).filter(v => v.p); }
-  const TXV = (tipo, a, b) => elige({
+  // Cómo es cada relación. Depende solo de cuándo empezó: las dos personas leen lo mismo
+  const TXV = (tipo, desde) => tr(elige({
     amistad: ['Llegaron con poco tiempo de diferencia y desde entonces se cuentan todo', 'Su amistad empezó una noche, junto a la hoguera', 'Se guardan sitio en la hoguera sin necesidad de pedirlo'],
     trabajo: ['Se reparten las tareas y también las quejas', 'Han aprendido el oficio a la vez, a base de fallos', 'Cuando algo sale bien, cada cual dice que fue idea del otro'],
+    vecino: ['Llegó gracias a tu invitación y se ha quedado a vivir al lado', 'Se prestan la sal, la leña y las quejas', 'Se saludan cada mañana desde la puerta'],
     rivalidad: ['Compiten por todo y nadie lo reconoce', 'Llevan días discutiendo quién llegó antes a la hoguera', 'Se retan a diario y luego cenan en el mismo tronco']
-  }[tipo], dado('texto', Math.min(a, b), Math.max(a, b)));
+  }[tipo], dado('texto', desde)));
 
   // Mascotas: dependen solo de la persona, así que no cambian nunca
   const BICHOS = [['perro', 'Un perro llamado'], ['gato', 'Un gato llamado'], ['zorro', 'Un zorro llamado'], ['cabra', 'Una cabra llamada'], ['conejo', 'Un conejo llamado'], ['tortuga', 'Una tortuga llamada'], ['gallina', 'Una gallina llamada'], ['pato', 'Un pato llamado']];
   const NOMBRES = ['Bruma', 'Lenteja', 'Cometa', 'Tizón', 'Nube', 'Pan', 'Órbita', 'Musgo', 'Chispa', 'Domingo', 'Miga', 'Eco', 'Trueno', 'Canela', 'Botón', 'Luna', 'Rábano', 'Polvo', 'Farol', 'Pelusa'];
-  function mascota(p) { if (dado('mascota', p.semilla) < .22) return null; const b = elige(BICHOS, dado('bicho', p.semilla)), n = elige(NOMBRES, dado('nombre', p.semilla)); return { tipo: b[0], nombre: n, texto: b[1] + ' ' + n }; }
+  function mascota(p) { if (dado('mascota', p.semilla) < .22) return null; const b = elige(BICHOS, dado('bicho', p.semilla)), n = elige(NOMBRES, dado('nombre', p.semilla)); return { tipo: b[0], nombre: n, texto: tr(b[1]) + ' ' + tr(n) }; }
   // Lo que queda de día: los próximos cambios de actividad
   function despues(p, mundo, ts, cuantos) {
     if (['catastrofe', 'extincion'].includes(mundo.situacion)) return []; const out = []; let ant = ahora(p, mundo, ts); const t0 = ts - (ts % 6e5);
@@ -257,8 +257,8 @@
     return out;
   }
 
-  const FASES = [[0, 'Silencio absoluto'], [1, 'Los primeros habitantes'], [10, 'La primera aldea'], [1000, 'Nacen las ciudades'], [1e5, 'Civilización en crecimiento'], [9e5, 'Tensión máxima'], [1e6, 'La catástrofe']];
-  const num = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const FASES = [[0, 'Silencio absoluto'], [1, 'Los primeros Nupis'], [10, 'La primera aldea'], [1000, 'Nacen las ciudades'], [1e5, 'Civilización en crecimiento'], [9e5, 'Tensión máxima'], [1e6, 'La catástrofe']];
+  const num = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ing() ? ',' : '.');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // Censo compacto: «huella,día[,número]» separados por espacio. Nunca contiene nombres de usuario.
@@ -271,5 +271,5 @@
     let prev = 0; return lista.map(x => { const e = x.s.toString(36) + ',' + (x.dia ? x.dia.toString(36) : '') + (x.n === prev + 1 ? '' : ',' + x.n.toString(36)); prev = x.n; return e; }).join(' ');
   }
 
-  g.Motor = { norm, valido, huella, azar, dado, elige, ROLES, IDS, TURNOS, persona, semillaUsuario, semillaNumero, hora, turnoDeHora, ahora, vinculos, mascota, despues, deFila, estadoEn, PARES, pesosRol, pesosTurno, FASES, num, esc, may, leerCenso, escribirCenso, GENEROS, adj, habitante, marca, leerGen, escribirGen, oleada, BANDO, PROFECIAS, leerBandos, TXV };
+  g.Motor = { norm, valido, huella, azar, dado, elige, ROLES, IDS, TURNOS, persona, semillaUsuario, semillaNumero, hora, turnoDeHora, ahora, mascota, despues, deFila, estadoEn, PARES, pesosRol, pesosTurno, FASES, num, esc, may, leerCenso, escribirCenso, GENEROS, adj, habitante, marca, leerGen, escribirGen, oleada, BANDO, PROFECIAS, leerBandos, TXV, tr, TEXTOS: () => [Object.values(ROLES).flatMap(r => [r.n, ...r.t.map(x => x[2])]), PARES.flat(), MANIAS, SUENOS, Object.values(OCIO).flat().map(x => x[1]), Object.values(PORQUE), Object.values(ENTRABAJO), Object.values(SITIOS), Object.values(CON).flatMap(x => x.slice(1)), BICHOS.map(x => x[1]), NOMBRES].flat() };
 })(typeof window !== 'undefined' ? window : globalThis);
